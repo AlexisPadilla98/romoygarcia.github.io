@@ -43,13 +43,13 @@ const SiteData = {
       id: "cedula-garcia",
       attorneyName: "Lic. Rodolfo García",
       number: "[14748038]",
-      image: "img/cedula-garcia.jpg"
+//      image: "img/cedula-garcia.jpg"
     },
     {
       id: "cedula-romo",
       attorneyName: "Lic. Mariela Romo",
       number: "[14156989]",
-      image: "img/cedula-romo.jpg"
+//      image: "img/cedula-romo.jpg"
     }
   ],
 
@@ -98,9 +98,9 @@ const SiteData = {
 
   contact: {
     addressLines: [
-      "Av. P.º Lomas Altas #4511-A",
-      "Col. Lomas del Valle, Zapopan, Jalisco",
-      "C.P. 45129"
+      "Guadalajara, Jalisco, México",
+      "Col. Tlaquepaque Centro, Jalisco",
+      "C.P. 45500"
     ],
     email: "abogadosromogarcia@gmail.com",
     officeHours: "Lunes a viernes, 9:00 – 18:00 h",
@@ -222,19 +222,59 @@ const SiteController = (function (model) {
   function renderCredentials() {
     const container = document.querySelector("[data-bind='credentials']");
     if (!container) return;
+
     container.innerHTML = model.credentials.map(c => `
       <figure class="credential-card">
-        <div class="credential-frame">
-          <img src="${c.image}" alt="Cédula profesional de ${c.attorneyName}"
-               onerror="this.closest('.credential-frame').classList.add('credential-frame--empty'); this.remove();">
-        </div>
         <figcaption>
           <strong>${c.attorneyName}</strong>
-          <span>Cédula Profesional No. ${c.number}</span>
+          <span>Licenciatura en Derecho — Universidad de Guadalajara</span>
+          <span>Cédula Profesional Federal No. <button type="button" class="credential-copy" data-copy="${c.number.replace(/[\[\]]/g, '')}" title="Copiar cédula profesional"><strong>${c.number}</strong></button></span>
         </figcaption>
       </figure>
     `).join("");
+
+    container.querySelectorAll(".credential-copy").forEach(button => {
+      button.addEventListener("click", async () => {
+        const text = button.dataset.copy;
+
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (error) {
+          const temporaryInput = document.createElement("textarea");
+          temporaryInput.value = text;
+          temporaryInput.style.position = "fixed";
+          temporaryInput.style.opacity = "0";
+          document.body.appendChild(temporaryInput);
+          temporaryInput.select();
+          document.execCommand("copy");
+          temporaryInput.remove();
+        }
+
+        const originalText = button.innerHTML;
+        button.innerHTML = "<strong>¡Copiado!</strong>";
+        window.setTimeout(() => {
+          button.innerHTML = originalText;
+        }, 1200);
+      });
+    });
+
+    const existingNotice = container.parentElement.querySelector(".credential-notice");
+    if (existingNotice) existingNotice.remove();
+
+    const noticeHTML = `
+      <p class="credential-notice" style="margin-top: 1.5rem; font-size: 0.9rem; line-height: 1.6; opacity: 0.85;">
+        Por seguridad y protección de datos personales, evitamos publicar la reproducción digital de nuestros documentos. 
+        Puede verificar la validez y registro oficial de nuestras cédulas directamente en el 
+        <a href="https://cedulaprofesional.sep.gob.mx/" target="_blank" rel="noopener noreferrer" style="text-decoration: underline; font-weight: 600; color: inherit;">
+          Registro Nacional de Profesionistas de la SEP
+        </a>.
+      </p>
+    `;
+
+    container.insertAdjacentHTML("afterend", noticeHTML);
   }
+
+
 
   function renderContact() {
     const address = document.querySelector("[data-bind='address']");
